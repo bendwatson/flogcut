@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="top"><h1>Adverts</h1>
+  <form class="search"><input name="q" value="{{ q }}" placeholder="Search adverts by name…"></form>
+</header>
+{% include "_cards.html" %}
+{% if not adverts %}<div class="empty">No adverts found.</div>{% endif %}
+<div class="pager">
+  <span>Showing {{ adverts|length }} of {{ total }} adverts</span>
+  {% if page > 1 %}<a class="btn ghost" href="?page={{ page-1 }}&q={{ q }}">‹ Prev</a>{% endif %}
+  <b>Page {{ page }} / {{ pages }}</b>
+  {% if page < pages %}<a class="btn ghost" href="?page={{ page+1 }}&q={{ q }}">Next ›</a>{% endif %}
+</div>
+{% endblock %}

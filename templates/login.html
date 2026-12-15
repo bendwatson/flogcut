@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ 'Set up' if mode=='setup' else 'Log in' }} - Flogcut</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body class="login-page">
+<form method="post" class="login-box">
+  <div class="login-brand"><b>FLOG<i>CUT</i></b><span>by Motorflog</span></div>
+  {% if mode == 'setup' %}
+    <h2>Create the admin account</h2>
+    <p class="hint">This is the first time Flogcut has been opened. The admin can add and remove other users.</p>
+  {% else %}<h2>Log in</h2>{% endif %}
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+  {% if err %}<div class="login-err">{{ err }}</div>{% endif %}
+  <label>Username<input name="username" autocomplete="username" required autofocus></label>
+  {% if mode == 'setup' %}<label>Your name<input name="name" placeholder="e.g. Phil"></label>{% endif %}
+  <label>Password<input type="password" name="password" autocomplete="{{ 'new-password' if mode=='setup' else 'current-password' }}" required></label>
+  {% if mode == 'setup' %}<label>Password again<input type="password" name="password2" autocomplete="new-password" required></label>{% endif %}
+  <button class="btn primary wide big">{{ 'Create admin account' if mode=='setup' else 'Log in' }}</button>
+</form>
+</body></html>

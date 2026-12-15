@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="top"><h1>Dashboard</h1></header>
+<div class="stats">
+  <div class="stat"><span>Images processed</span><b>{{ stats.images }}</b></div>
+  <div class="stat"><span>Adverts created</span><b>{{ stats.adverts }}</b></div>
+  <div class="stat"><span>Backgrounds</span><b>{{ stats.backgrounds }}</b></div>
+  <div class="stat"><span>In the queue</span><b>{{ queued }}</b></div>
+</div>
+
+<div class="section-head"><h2>Recent adverts</h2><a href="{{ url_for('adverts') }}">View all →</a></div>
+{% include "_cards.html" %}
+{% if not adverts %}<div class="empty">No adverts yet. Click <b>Create Advert</b> to process your first photos.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,22 @@
+<div class="cards">
+{% for a in adverts %}
+  <div class="card">
+    {% if a.pending %}
+      <a class="card-img pending" href="{{ url_for('view_advert', aid=a.id) }}">
+        <div class="spin"></div><b>Preparing your advert</b><small>{{ a.pending }} of {{ a.n }} photos in the queue</small></a>
+    {% else %}
+      <a class="card-img" href="{{ url_for('view_advert', aid=a.id) }}">
+        {% if a.cover %}<img loading="lazy" src="{{ url_for('cover', aid=a.id) }}" alt="">{% endif %}
+      </a>
+    {% endif %}
+    <div class="card-body">
+      <b>{{ a.label }}</b>
+      <small>{{ a.created[11:16] }} · {{ a.created[8:10] }}-{{ a.created[5:7] }}-{{ a.created[2:4] }} · {{ a.n }} photo{{ '' if a.n==1 else 's' }}{% if a.created_by %} · {{ a.created_by }}{% endif %}</small>
+      <div class="card-btns">
+        <a class="btn ghost" href="{{ url_for('view_advert', aid=a.id) }}">View</a>
+        <a class="btn primary" href="{{ url_for('download_advert', aid=a.id) }}">⭳ Download</a>
+      </div>
+    </div>
+  </div>
+{% endfor %}
+</div>

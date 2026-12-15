@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="top"><h1>Backgrounds</h1></header>
+<div class="panel active-bg">
+  <div>
+    <small class="tag">● Currently active</small>
+    <h2>Background library</h2>
+    <p>The active background is used for every new advert. You can also change it per advert or per photo on the advert page.</p>
+    <form method="post" enctype="multipart/form-data" class="upload-row">
+      <input name="name" placeholder="Name (optional)">
+      <input name="category" placeholder="Category e.g. Showroom" list="cats">
+      <datalist id="cats">{% for c in cats if c!='All' %}<option value="{{ c }}">{% endfor %}</datalist>
+      <label class="btn primary">＋ Upload backgrounds<input type="file" name="files" accept="image/*" multiple hidden onchange="this.form.submit()"></label>
+    </form>
+    <p class="hint">Best results: landscape photos of an empty room, showroom or forecourt, at least 1600×1200.</p>
+  </div>
+  {% if active %}<img src="{{ url_for('bg_file', f=active.file) }}" alt="">{% endif %}
+</div>
+<div class="tabs">{% for c in cats %}<a href="?cat={{ c }}" class="{{ 'on' if c==cat }}">{{ c }}</a>{% endfor %}</div>
+<div class="bg-grid">
+  {% for b in rows %}
+  <div class="bg-card {{ 'active' if b.id|string==S.active_bg }}">
+    <img loading="lazy" src="{{ url_for('bg_file', f=b.file) }}" alt="">
+    <div class="bg-meta"><b>{{ b.name }}</b><small>{{ b.category }}</small></div>
+    <div class="bg-btns">
+      {% if b.id|string==S.active_bg %}<span class="tag">Active</span>{% else %}
+      <form method="post" action="{{ url_for('activate_bg', bid=b.id) }}"><button class="btn primary sm">Use this</button></form>
+      <form method="post" action="{{ url_for('delete_bg', bid=b.id) }}" onsubmit="return confirm('Delete this background?')"><button class="btn ghost sm">Delete</button></form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

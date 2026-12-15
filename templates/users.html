@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="top"><h1>Users</h1></header>
+<form method="post" class="panel add-user">
+  <input type="hidden" name="action" value="add">
+  <h3>Add a user</h3>
+  <div class="user-grid">
+    <input name="username" placeholder="Username" required>
+    <input name="name" placeholder="Name (shown on adverts)">
+    <input type="password" name="password" placeholder="Password (8+ characters)" required autocomplete="new-password">
+    <label class="chk"><input type="checkbox" name="is_admin" value="1"> Admin</label>
+    <button class="btn primary">Add user</button>
+  </div>
+  <p class="hint">Admins can manage users. Everyone can create adverts and change backgrounds, branding and settings.</p>
+</form>
+
+<div class="panel">
+<table class="users">
+  <tr><th>Username</th><th>Name</th><th>Role</th><th>Status</th><th>Reset password</th><th></th></tr>
+  {% for u in rows %}
+  <tr class="{{ 'off' if not u.active }}">
+    <td><b>{{ u.username }}</b>{% if u.id == me.id %} <span class="tag">You</span>{% endif %}</td>
+    <td>{{ u.name }}</td>
+    <td>{{ 'Admin' if u.is_admin else 'User' }}</td>
+    <td>{{ 'Active' if u.active else 'Disabled' }}</td>
+    <td><form method="post" class="inline"><input type="hidden" name="action" value="reset"><input type="hidden" name="id" value="{{ u.id }}">
+      <input type="password" name="password" placeholder="New password" autocomplete="new-password"><button class="btn ghost sm">Set</button></form></td>
+    <td class="acts">{% if u.id != me.id %}
+      <form method="post" class="inline"><input type="hidden" name="id" value="{{ u.id }}">
+        <button class="btn ghost sm" name="action" value="{{ 'unadmin' if u.is_admin else 'admin' }}">{{ 'Remove admin' if u.is_admin else 'Make admin' }}</button>
+        <button class="btn ghost sm" name="action" value="{{ 'disable' if u.active else 'enable' }}">{{ 'Disable' if u.active else 'Enable' }}</button>
+        <button class="btn danger sm" name="action" value="delete" onclick="return confirm('Delete {{ u.username }}?')">Delete</button>
+      </form>{% endif %}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,136 @@
+{# Flogcut advert page #}
+{% extends "base.html" %}
+{% block title %}{{ adv.label }} - Flogcut{% endblock %}
+{% block body %}
+<header class="top">
+  <div class="title-edit">
+    <a href="{{ url_for('adverts') }}" class="back">‹</a>
+    <form method="post" action="{{ url_for('rename_advert', aid=adv.id) }}">
+      <input class="title-input" name="label" value="{{ adv.label }}" onchange="this.form.submit()">
+    </form>
+    <small>ID {{ adv.id }}</small>
+  </div>
+  <div class="top-actions">
+    <div class="seg" id="viewSeg"><button class="on" data-v="processed">Processed</button><button data-v="original">Original</button></div>
+    <button class="btn ghost" id="hideAllBtn" onclick="hideAll()">Hide all registrations</button>
+    <a class="btn primary" href="{{ url_for('download_advert', aid=adv.id) }}">⭳ Download All</a>
+  </div>
+</header>
+
+<div class="advert-grid" id="advert" data-aid="{{ adv.id }}">
+  <div class="panel stage">
+    <div class="preview" id="preview"><div class="spin big"></div><p id="previewMsg">Preparing your advert…</p></div>
+  </div>
+
+  <div class="panel settings" id="settingsPanel">
+    <h3>⚙ Image settings</h3>
+    <div class="set"><span>Cut type</span>
+      <div class="seg" data-key="cut"><button data-v="full">Full Cut</button><button data-v="half">Half Cut</button></div></div>
+    <div class="set"><span>Image crop</span>
+      <div class="seg" data-key="crop"><button data-v="true">On</button><button data-v="false">Off</button></div></div>
+    <div class="set"><span>Image type</span>
+      <div class="seg" data-key="image_type"><button data-v="exterior">Exterior</button><button data-v="interior">Interior</button></div></div>
+    <div class="set plate-set"><span>Hide registration<small>Covers the number plate with a Motorflog plate</small></span>
+      <div class="plate-ctl">
+        <div class="seg" data-key="hide_plate"><button data-v="true">Yes</button><button data-v="false">No</button></div>
+        <button class="btn ghost sm" onclick="openPlate()">Place plate</button>
+      </div></div>
+    <div class="set"><span>Logo position</span>
+      <div class="seg" data-key="logo_pos"><button data-v="tl">Top Left</button><button data-v="tc">Top Centre</button><button data-v="tr">Top Right</button><button data-v="hidden">Hidden</button></div></div>
+    <div class="set full-only"><span>Shadow strength <em class="val" data-for="shadow_strength"></em></span>
+      <input type="range" min="0" max="2.5" step="0.05" data-key="shadow_strength"></div>
+    <div class="set full-only"><span>Shadow size <em class="val" data-for="shadow_size"></em></span>
+      <input type="range" min="0.4" max="2.5" step="0.05" data-key="shadow_size"></div>
+    <div class="set half-only"><span>Floor line</span>
+      <input type="range" min="0.2" max="0.95" step="0.01" data-key="half_line"></div>
+    <div class="set full-only"><span>Vehicle size <em class="val" data-for="scale"></em></span>
+      <input type="range" min="0.5" max="1.5" step="0.01" data-key="scale"></div>
+    <div class="set full-only"><span>Move left / right</span>
+      <input type="range" min="-0.3" max="0.3" step="0.005" data-key="offset_x"></div>
+    <div class="set full-only"><span>Move up / down</span>
+      <input type="range" min="-0.3" max="0.3" step="0.005" data-key="offset_y"></div>
+    <div class="set"><span>Background (this photo)</span>
+      <select data-key="background_id">
+        <option value="">Same as advert</option>
+        <option value="transparent">Transparent (PNG)</option>
+        {% for b in backgrounds %}<option value="{{ b.id }}">{{ b.name }}</option>{% endfor %}
+      </select></div>
+    <div class="set full-only angle-set">
+      <span>Camera angle<small>Drag: up = from higher (more roof), down = lower, left/right = swing round. Double-click to centre.</small></span>
+      <div class="pad" id="pad"><div class="pad-cross"></div><div class="knob" id="knob"></div></div>
+    </div>
+    <div class="set full-only"><span>Rotate <em class="val" id="rollVal"></em></span>
+      <input type="range" min="-30" max="30" step="0.5" id="roll"></div>
+    <div class="set full-only angle-btns">
+      <button class="btn ghost sm" onclick="resetAngle()">Reset angle</button>
+      <button class="btn ghost sm" onclick="angleAll()">Use this angle on all photos</button>
+      <button class="btn primary sm" onclick="angleDefault()">Set as default angle</button>
+    </div>
+    <div class="set-actions">
+      <button class="btn primary" onclick="openEditor()">🖌 Touch up cut-out</button>
+      <button class="btn ghost" onclick="applyAll()">Apply look to all photos</button>
+      <button class="btn ghost" onclick="resetPos()">Reset position</button>
+      <button class="btn ghost" onclick="reprocessCurrent()">Re-run AI</button>
+      <a class="btn ghost" id="dlOne" download>⭳ This photo</a>
+      <button class="btn danger" onclick="deleteCurrent()">Delete photo</button>
+    </div>
+
+    <hr>
+    <form method="post" action="{{ url_for('advert_background', aid=adv.id) }}" class="set">
+      <span>Background for whole advert</span>
+      <select name="background_id" onchange="this.form.submit()">
+        <option value="">Active background (default)</option>
+        <option value="transparent" {{ 'selected' if adv.background_id=='transparent' }}>Transparent (PNG)</option>
+        {% for b in backgrounds %}<option value="{{ b.id }}" {{ 'selected' if adv.background_id|string==b.id|string }}>{{ b.name }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+</div>
+
+<div class="panel strip">
+  {% for im in images %}
+    <button class="thumb" data-id="{{ im.id }}" data-status="{{ im.status }}" data-settings='{{ im.settings|tojson }}'>
+      <img src="{{ url_for('image_file', iid=im.id, kind='original') }}" alt=""><i></i></button>
+  {% endfor %}
+  <form method="post" action="{{ url_for('add_photos', aid=adv.id) }}" enctype="multipart/form-data" class="thumb add">
+    <label>＋<br><small>Add photos</small><input type="file" name="photos" multiple accept="image/*" hidden onchange="this.form.submit()"></label>
+  </form>
+</div>
+<form method="post" action="{{ url_for('delete_advert', aid=adv.id) }}" onsubmit="return confirm('Delete this whole advert and all its photos?')" class="del-advert">
+  <button class="btn danger">Delete advert</button></form>
+
+<!-- plate placement -->
+<div class="overlay" id="plateEd">
+  <div class="editor">
+    <div class="editor-bar">
+      <b>Place number plate</b>
+      <div class="seg" id="plateEnd"><button class="on" data-v="front">Front plate</button><button data-v="rear">Rear plate</button></div>
+      <span class="hint" id="plateHint">Click the 4 corners of the number plate (any order). Near enough is fine - it snaps to the edges.</span>
+      <span class="grow"></span>
+      <button class="btn ghost" onclick="plateReset()">Start again</button>
+      <button class="btn ghost" onclick="plateRemove()">Remove plate</button>
+      <button class="btn ghost" onclick="closePlate()">Cancel</button>
+      <button class="btn primary" id="plateSave" onclick="plateSave()" disabled>Save</button>
+    </div>
+    <div class="editor-stage" id="plStage"><canvas id="plCanvas"></canvas></div>
+  </div>
+</div>
+
+<!-- touch-up editor -->
+<div class="overlay" id="editor">
+  <div class="editor">
+    <div class="editor-bar">
+      <b>Touch up cut-out</b>
+      <div class="seg" id="brushMode"><button class="on" data-v="restore">🖌 Restore (keep)</button><button data-v="erase">⌫ Erase (remove)</button></div>
+      <label>Brush <input type="range" id="brushSize" min="4" max="200" value="40"></label>
+      <button class="btn ghost" onclick="undo()">Undo</button>
+      <span class="grow"></span>
+      <button class="btn ghost" onclick="closeEditor()">Cancel</button>
+      <button class="btn primary" onclick="saveMask()">Save</button>
+    </div>
+    <p class="hint">Purple areas will be removed. Paint with <b>Restore</b> over anything the AI cut off (hanging bumpers, loose trim) to bring it back. Scroll to zoom, hold space and drag to move.</p>
+    <div class="editor-stage" id="edStage"><canvas id="edCanvas"></canvas></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='advert.js') }}"></script>{% endblock %}

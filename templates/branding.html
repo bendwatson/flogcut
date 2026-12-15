@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="top"><h1>Branding</h1></header>
+<form method="post" enctype="multipart/form-data" id="brandForm">
+<div class="panel logo-row">
+  {% if S.logo_file %}<img class="logo-thumb" src="{{ url_for('brand_file', f=S.logo_file) }}" alt="">{% else %}<div class="logo-thumb none">No logo</div>{% endif %}
+  <div class="grow"><b>Your logo</b> {% if S.logo_file %}<span class="tag">Live</span>{% endif %}
+    <small>PNG with a transparent background looks best.</small></div>
+  <label class="btn ghost">{{ 'Replace' if S.logo_file else 'Upload logo' }}<input type="file" name="logo" accept="image/*" hidden onchange="this.form.submit()"></label>
+  {% if S.logo_file %}<button class="btn ghost" formaction="{{ url_for('remove_logo') }}">Remove</button>{% endif %}
+</div>
+
+<div class="panel brand-grid">
+  <div>
+    <div class="set"><span>Advert branding</span>
+      <div class="seg" data-name="logo_on"><button type="button" data-v="1" class="{{ 'on' if S.logo_on=='1' }}">On</button><button type="button" data-v="0" class="{{ 'on' if S.logo_on!='1' }}">Off</button></div>
+      <input type="hidden" name="logo_on" value="{{ S.logo_on }}"></div>
+    <div class="set"><span>Logo position</span>
+      <div class="seg" data-name="logo_pos">
+        {% for v,l in [('tl','Top Left'),('tc','Top Centre'),('tr','Top Right')] %}
+        <button type="button" data-v="{{ v }}" class="{{ 'on' if S.logo_pos==v }}">{{ l }}</button>{% endfor %}
+      </div><input type="hidden" name="logo_pos" value="{{ S.logo_pos }}"></div>
+    <div class="set"><span>Logo size</span>
+      <input type="range" name="logo_size" min="0.05" max="0.3" step="0.005" value="{{ S.logo_size }}"></div>
+    <p class="hint">Position here is the default for new photos. You can override it on any photo from the advert page.</p>
+    <div class="set-actions">
+      <button class="btn primary">Save</button>
+      <button class="btn ghost" name="rerender" value="1">Save &amp; update all existing photos</button>
+    </div>
+  </div>
+  <div><span class="lbl">Preview (active background)</span><img id="brandPreview" class="brand-preview" src="{{ url_for('branding_preview') }}" alt=""></div>
+</div>
+</form>
+{% endblock %}
+{% block scripts %}<script>
+const f = document.getElementById('brandForm');
+function refresh() {
+  const d = new FormData(f);
+  document.getElementById('brandPreview').src = `{{ url_for('branding_preview') }}?pos=${d.get('logo_pos')}&size=${d.get('logo_size')}&on=${d.get('logo_on')}&t=${Date.now()}`;
+}
+f.addEventListener('input', refresh); f.addEventListener('click', e => { if (e.target.closest('.seg')) setTimeout(refresh, 0); });
+</script>{% endblock %}

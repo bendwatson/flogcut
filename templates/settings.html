@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block body %}
+<header class="top"><h1>Settings</h1></header>
+<form method="post" class="panel narrow">
+  <h3>Advert defaults</h3><p class="hint">Applied to every new advert you create.</p>
+  <div class="set"><span>Cut type<small>Full Cut replaces the entire background. Half Cut keeps the real floor.</small></span>
+    <div class="seg" data-name="default_cut"><button type="button" data-v="full" class="{{ 'on' if S.default_cut=='full' }}">Full Cut</button><button type="button" data-v="half" class="{{ 'on' if S.default_cut=='half' }}">Half Cut</button></div>
+    <input type="hidden" name="default_cut" value="{{ S.default_cut }}"></div>
+  <div class="set"><span>Automatic crop<small>Crops excess space around the vehicle.</small></span>
+    <div class="seg" data-name="default_crop"><button type="button" data-v="1" class="{{ 'on' if S.default_crop=='1' }}">On</button><button type="button" data-v="0" class="{{ 'on' if S.default_crop!='1' }}">Off</button></div>
+    <input type="hidden" name="default_crop" value="{{ S.default_crop }}"></div>
+  <div class="set"><span>Download format<small>JPG for smaller files. PNG keeps transparency.</small></span>
+    <div class="seg" data-name="download_format"><button type="button" data-v="jpg" class="{{ 'on' if S.download_format=='jpg' }}">JPG</button><button type="button" data-v="png" class="{{ 'on' if S.download_format=='png' }}">PNG</button></div>
+    <input type="hidden" name="download_format" value="{{ S.download_format }}"></div>
+  <div class="set"><span>Default shadow strength<small>For new photos. Each photo can still be adjusted.</small></span>
+    <input type="range" name="default_shadow" min="0" max="2.5" step="0.05" value="{{ S.default_shadow }}" style="accent-color:var(--red);border:0;padding:0"></div>
+  <div class="set"><span>Default shadow size</span>
+    <input type="range" name="default_shadow_size" min="0.4" max="2.5" step="0.05" value="{{ S.default_shadow_size }}" style="accent-color:var(--red);border:0;padding:0"></div>
+  <div class="set"><span>Image quality<small>Size of the finished photos. Changing this updates all existing photos.</small></span>
+    <div class="seg" data-name="output_size">
+      <button type="button" data-v="standard" class="{{ 'on' if S.output_size=='standard' }}">Standard 1600px</button>
+      <button type="button" data-v="high" class="{{ 'on' if S.output_size=='high' }}">High 2400px</button>
+      <button type="button" data-v="max" class="{{ 'on' if S.output_size=='max' }}">Max (full photo)</button>
+    </div><input type="hidden" name="output_size" value="{{ S.output_size }}"></div>
+  <div class="set"><span>Company name</span><input name="company" value="{{ S.company }}"></div>
+  <button class="btn primary">Save settings</button>
+  <hr>
+  <h3>AI model</h3>
+  <p>{% if model_ok %}✅ BiRefNet model installed.{% else %}⚠️ Not installed. Run <code>python download_model.py</code> and restart.{% endif %}</p>
+</form>
+<form method="post" action="{{ url_for('change_own_password') }}" class="panel narrow" style="margin-top:16px">
+  <h3>Change your password</h3>
+  <div class="set"><span>Current password</span><input type="password" name="current" autocomplete="current-password" required></div>
+  <div class="set"><span>New password<small>8+ characters</small></span><input type="password" name="new" autocomplete="new-password" required></div>
+  <button class="btn primary">Change password</button>
+</form>
+{% endblock %}

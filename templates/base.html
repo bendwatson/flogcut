@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Flogcut{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<aside class="side">
+  <div class="brand">
+    {% if S.logo_file %}<img src="{{ url_for('brand_file', f=S.logo_file) }}" alt="">{% endif %}
+    <div><b>FLOG<i>CUT</i></b><span>by Motorflog</span></div>
+  </div>
+  <button class="btn primary wide" onclick="openCreate()">＋ Create Advert</button>
+  <nav>
+    <a href="{{ url_for('dashboard') }}" class="{{ 'on' if nav=='dashboard' }}">Dashboard</a>
+    <a href="{{ url_for('adverts') }}" class="{{ 'on' if nav in ('adverts','view_advert') }}">Adverts</a>
+    <a href="{{ url_for('backgrounds') }}" class="{{ 'on' if nav=='backgrounds' }}">Backgrounds</a>
+    <a href="{{ url_for('branding') }}" class="{{ 'on' if nav=='branding' }}">Branding</a>
+    <a href="{{ url_for('settings') }}" class="{{ 'on' if nav=='settings' }}">Settings</a>
+    {% if me and me.is_admin %}<a href="{{ url_for('users') }}" class="{{ 'on' if nav=='users' }}">Users</a>{% endif %}
+  </nav>
+  <div class="side-foot">{% if me %}<div class="who">👤 {{ me.name }}</div><a href="{{ url_for('logout') }}">Log out</a>{% endif %}<div>{{ S.company }}</div></div>
+</aside>
+
+<main>
+  {% if not model_ok %}
+  <div class="warn">AI model not installed - cut-outs are using a basic fallback and will be poor.
+    Run <code>python download_model.py</code> once, then restart.</div>
+  {% endif %}
+  {% with msgs = get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{ m }}</div>{% endfor %}{% endwith %}
+  {% block body %}{% endblock %}
+</main>
+
+<!-- Create Advert drawer -->
+<div class="overlay" id="createOverlay" onclick="if(event.target===this)closeCreate()">
+  <form class="drawer" method="post" action="{{ url_for('create_advert') }}" enctype="multipart/form-data" id="createForm">
+    <h2>✦ Create Advert</h2>
+    <label>Advert label<input name="label" placeholder="e.g. Vauxhall Mokka - REG"></label>
+    <div class="row2">
+      <div><span class="lbl">Cut type</span>
+        <div class="seg" data-name="cut">
+          <button type="button" data-v="full" class="{{ 'on' if S.default_cut=='full' }}">Full Cut</button>
+          <button type="button" data-v="half" class="{{ 'on' if S.default_cut=='half' }}">Half Cut</button>
+        </div><input type="hidden" name="cut" value="{{ S.default_cut }}"></div>
+      <div><span class="lbl">Automatic crop</span>
+        <div class="seg" data-name="crop">
+          <button type="button" data-v="1" class="{{ 'on' if S.default_crop=='1' }}">Crop On</button>
+          <button type="button" data-v="0" class="{{ 'on' if S.default_crop!='1' }}">Crop Off</button>
+        </div><input type="hidden" name="crop" value="{{ S.default_crop }}"></div>
+    </div>
+    <p class="hint">Full Cut replaces the whole background. Half Cut keeps the real floor and shadows and only replaces the background behind the vehicle.</p>
+    <div class="drop" id="drop">
+      <input type="file" name="photos" id="photos" accept="image/*" multiple hidden>
+      <p>Drag and drop photos here<br>or</p>
+      <button type="button" class="btn primary" onclick="photos.click()">Browse files</button>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+    <button class="btn primary wide big" id="submitBtn" disabled>Submit →</button>
+  </form>
+</div>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

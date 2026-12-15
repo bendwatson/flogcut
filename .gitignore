@@ -1,0 +1,14 @@
+# Customer photos, database, logins and the app's secret key live here - never upload
+data/
+# Python environment and AI model (downloaded automatically on first run)
+.venv/
+venv/
+models/
+*.onnx
+# Logs and caches
+*.log
+__pycache__/
+*.pyc
+# Server installer may contain passwords
+*cloud-init*
+.env
